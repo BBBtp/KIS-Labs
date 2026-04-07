@@ -1,0 +1,7 @@
+method,cluster,size,mean_abs_corr,strong_pairs,moderate_pairs,avg_abs_delta_from_global,significant_pairs
+kmeans,0,15,0.516832,7,3,0.195909,7
+kmeans,1,5,0.527743,4,3,0.371722,1
+kmeans,2,15,0.354326,2,7,0.411266,4
+kmeans,3,10,0.529871,6,3,0.186528,6
+kmeans,4,10,0.519484,7,4,0.217877,7
+kmeans,5,5,0.609556,3,1,0.160577,1

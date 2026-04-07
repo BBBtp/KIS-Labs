@@ -1,0 +1,75 @@
+{
+  "rows": 60,
+  "feature_columns": [
+    "data_size",
+    "attempt",
+    "raw_time",
+    "cleaned_time",
+    "cpu_usage",
+    "is_outlier_flag"
+  ],
+  "excluded_zero_variance": [
+    "memory_usage"
+  ],
+  "significant_pair_count": 7,
+  "top_significant_pairs": [
+    {
+      "feature_1": "cleaned_time",
+      "feature_2": "cpu_usage",
+      "correlation": 0.9862271050860133,
+      "abs_correlation": 0.9862271050860133,
+      "p_value": 4.997397760589442e-47,
+      "significant": true
+    },
+    {
+      "feature_1": "raw_time",
+      "feature_2": "cleaned_time",
+      "correlation": 0.9815579883261155,
+      "abs_correlation": 0.9815579883261155,
+      "p_value": 2.227416264899846e-43,
+      "significant": true
+    },
+    {
+      "feature_1": "raw_time",
+      "feature_2": "cpu_usage",
+      "correlation": 0.9715545050679908,
+      "abs_correlation": 0.9715545050679908,
+      "p_value": 5.575761508734466e-38,
+      "significant": true
+    },
+    {
+      "feature_1": "data_size",
+      "feature_2": "raw_time",
+      "correlation": 0.5662323385248944,
+      "abs_correlation": 0.5662323385248944,
+      "p_value": 2.4123355303936396e-06,
+      "significant": true
+    },
+    {
+      "feature_1": "data_size",
+      "feature_2": "cpu_usage",
+      "correlation": 0.5592152195125492,
+      "abs_correlation": 0.5592152195125492,
+      "p_value": 3.4113216344980933e-06,
+      "significant": true
+    }
+  ],
+  "high_vif_features": [
+    {
+      "feature": "cleaned_time",
+      "vif": 208.7708922928947,
+      "risk_level": "high"
+    },
+    {
+      "feature": "raw_time",
+      "vif": 94.47159334350899,
+      "risk_level": "high"
+    },
+    {
+      "feature": "cpu_usage",
+      "vif": 92.4824249259057,
+      "risk_level": "high"
+    }
+  ],
+  "method_winner": "dbscan"
+}

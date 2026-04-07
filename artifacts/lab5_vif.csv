@@ -1,0 +1,7 @@
+feature,vif,risk_level
+cleaned_time,208.770892,high
+raw_time,94.471593,high
+cpu_usage,92.482425,high
+data_size,2.634483,low
+is_outlier_flag,1.870085,low
+attempt,1.841017,low

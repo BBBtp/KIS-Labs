@@ -1,0 +1,7 @@
+method,cluster,size,mean_abs_corr,strong_pairs,moderate_pairs,avg_abs_delta_from_global,significant_pairs
+hierarchical,1,15,0.354326,2,7,0.411266,4
+hierarchical,2,12,0.600735,6,0,0.154026,6
+hierarchical,3,6,0.543433,3,0,0.331036,3
+hierarchical,4,10,0.457843,3,3,0.190694,3
+hierarchical,5,8,0.58742,6,0,0.1347,6
+hierarchical,6,9,0.71186,6,3,0.234916,6

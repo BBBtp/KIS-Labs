@@ -1,0 +1,4 @@
+method,cluster_count,avg_cluster_size,avg_mean_abs_corr,std_mean_abs_corr,avg_abs_delta_from_global,avg_significant_pairs
+kmeans,6,10.0,0.509635,0.076367,0.257313,4.333333
+hierarchical,6,10.0,0.542603,0.113041,0.242773,4.666667
+dbscan,5,9.6,0.602418,0.066688,0.230195,4.6

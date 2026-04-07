@@ -1,0 +1,6 @@
+method,cluster,size,mean_abs_corr,strong_pairs,moderate_pairs,avg_abs_delta_from_global,significant_pairs
+dbscan,0,12,0.600735,6,0,0.154026,6
+dbscan,1,14,0.502517,4,4,0.466757,4
+dbscan,2,9,0.71186,6,3,0.234916,6
+dbscan,3,5,0.609556,3,1,0.160577,1
+dbscan,4,8,0.58742,6,0,0.1347,6
