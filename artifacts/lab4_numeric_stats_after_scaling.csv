@@ -1,0 +1,14 @@
+feature,mean,min,max,std
+data_size,0.0,-0.805387,1.409428,1.008439
+attempt,0.0,-1.414214,1.414214,1.008439
+raw_time,0.0,-0.981727,2.696756,1.008439
+cleaned_time,0.0,-0.961425,2.537199,1.008439
+cpu_usage,0.0,-0.924045,2.688929,1.008439
+memory_usage,0.0,0.0,0.0,0.0
+is_outlier_flag,0.0,-0.392232,2.54951,1.008439
+operation_availability_search,0.0,-0.57735,1.732051,1.008439
+operation_booking_attempt,-0.0,-0.57735,1.732051,1.008439
+operation_room_utilization_report,0.0,-1.0,1.0,1.008439
+variant_after,-0.0,-0.57735,1.732051,1.008439
+variant_baseline,0.0,-1.0,1.0,1.008439
+variant_before,0.0,-0.57735,1.732051,1.008439

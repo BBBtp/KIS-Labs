@@ -1,0 +1,17 @@
+{
+  "input_dataset": "/Users/bogdan/PycharmProjects/lab2KIS/artifacts/dataset_performance.csv",
+  "prepared_dataset": "/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab4_prepared_dataset.csv",
+  "features_shape": [
+    60,
+    13
+  ],
+  "optimal_kmeans_k": 6,
+  "dbscan_eps": 2.138678,
+  "dbscan_min_samples": 5,
+  "hierarchical_cluster_count": 6,
+  "dbscan_noise_points": 12,
+  "pca_explained_variance_ratio": [
+    0.402783,
+    0.192158
+  ]
+}

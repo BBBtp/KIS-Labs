@@ -1,0 +1,3 @@
+feature,unique_values,encoding
+operation,3,one-hot
+variant,3,one-hot
