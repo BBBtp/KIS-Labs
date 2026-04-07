@@ -1,0 +1,13 @@
+operation,variant,data_size,measurements,mean_ms,median_ms,stddev_ms,min_ms,max_ms,ci95_low_ms,ci95_high_ms
+availability_search,baseline,100,5,0.081,0.081,0.003,0.079,0.086,0.079,0.084
+availability_search,baseline,1000,5,0.104,0.104,0.003,0.101,0.109,0.101,0.107
+availability_search,baseline,10000,5,0.318,0.321,0.018,0.296,0.344,0.302,0.334
+booking_attempt,baseline,100,5,0.944,0.806,0.312,0.642,1.381,0.671,1.217
+booking_attempt,baseline,1000,5,1.024,1.042,0.335,0.674,1.446,0.73,1.317
+booking_attempt,baseline,10000,5,0.737,0.753,0.098,0.627,0.882,0.651,0.823
+room_utilization_report,after,100,5,0.16,0.158,0.008,0.154,0.175,0.153,0.168
+room_utilization_report,after,1000,5,0.37,0.374,0.054,0.317,0.45,0.322,0.417
+room_utilization_report,after,10000,5,2.344,2.336,0.15,2.137,2.545,2.212,2.475
+room_utilization_report,before,100,5,0.984,0.978,0.028,0.955,1.031,0.959,1.009
+room_utilization_report,before,1000,5,1.141,1.141,0.029,1.108,1.186,1.116,1.166
+room_utilization_report,before,10000,5,3.093,3.12,0.109,2.919,3.218,2.998,3.188

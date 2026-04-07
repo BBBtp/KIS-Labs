@@ -1,0 +1,30 @@
+Tue Mar 31 12:57:09 2026    /Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab3_profile_before.prof
+
+         14796 function calls (14782 primitive calls) in 0.099 seconds
+
+   Ordered by: cumulative time
+   List reduced from 56 to 20 due to restriction <20>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+    32/30    0.003    0.000    0.092    0.003 /Users/bogdan/PycharmProjects/lab2KIS/lab3_analysis.py:134(<lambda>)
+    31/30    0.003    0.000    0.092    0.003 /Users/bogdan/PycharmProjects/lab2KIS/booking_system/service.py:131(report_room_utilization_n_plus_one)
+     4830    0.084    0.000    0.084    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+     4800    0.005    0.000    0.005    0.000 {method 'fetchone' of 'sqlite3.Cursor' objects}
+      2/1    0.000    0.000    0.003    0.003 /Users/bogdan/PycharmProjects/lab2KIS/lab3_analysis.py:596(before_target)
+       30    0.000    0.000    0.002    0.000 /Users/bogdan/PycharmProjects/lab2KIS/booking_system/service.py:28(list_rooms)
+       30    0.002    0.000    0.002    0.000 {method 'fetchall' of 'sqlite3.Cursor' objects}
+     2400    0.001    0.000    0.001    0.000 {built-in method builtins.round}
+        3    0.000    0.000    0.000    0.000 /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py:53(run)
+     2400    0.000    0.000    0.000    0.000 {method 'append' of 'list' objects}
+      4/2    0.000    0.000    0.000    0.000 /Users/bogdan/PycharmProjects/lab2KIS/.venv/lib/python3.12/site-packages/streamlit/watcher/polling_path_watcher.py:95(_check_if_path_changed)
+        3    0.000    0.000    0.000    0.000 /Users/bogdan/PycharmProjects/lab2KIS/.venv/lib/python3.12/site-packages/streamlit/watcher/polling_path_watcher.py:89(task)
+        4    0.000    0.000    0.000    0.000 /Users/bogdan/PycharmProjects/lab2KIS/.venv/lib/python3.12/site-packages/streamlit/watcher/polling_path_watcher.py:88(_schedule)
+        4    0.000    0.000    0.000    0.000 /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py:164(submit)
+      4/2    0.000    0.000    0.000    0.000 /Users/bogdan/PycharmProjects/lab2KIS/.venv/lib/python3.12/site-packages/streamlit/watcher/util.py:83(path_modification_time)
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+      4/2    0.000    0.000    0.000    0.000 /Users/bogdan/PycharmProjects/lab2KIS/.venv/lib/python3.12/site-packages/streamlit/watcher/util.py:168(_do_with_retries)
+        4    0.000    0.000    0.000    0.000 /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/concurrent/futures/thread.py:183(_adjust_thread_count)
+        4    0.000    0.000    0.000    0.000 /Library/Frameworks/Python.framework/Versions/3.12/lib/python3.12/threading.py:447(acquire)
+      4/2    0.000    0.000    0.000    0.000 /Users/bogdan/PycharmProjects/lab2KIS/.venv/lib/python3.12/site-packages/streamlit/watcher/util.py:104(<lambda>)
+
+

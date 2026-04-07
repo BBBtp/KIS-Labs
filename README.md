@@ -61,6 +61,26 @@ python benchmark.py
 
 Дополнительно результаты benchmark сохраняются в таблицу `metrics_runs` внутри `SQLite`.
 
+## Лабораторная работа №3
+```bash
+python3 lab3_analysis.py
+```
+
+Скрипт выполняет:
+- ручное профилирование для `100`, `1000` и `10000` записей;
+- инструментальное профилирование через `cProfile`;
+- очистку выбросов по `IQR`;
+- агрегацию очищенных измерений;
+- сравнение исходного и оптимизированного варианта отчета;
+- подготовку файла [artifacts/dataset_performance.csv](/Users/bogdan/PycharmProjects/lab2KIS/artifacts/dataset_performance.csv) для следующей лабораторной работы.
+
+Основные артефакты ЛР3:
+- [artifacts/lab3_report.md](/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab3_report.md)
+- [artifacts/lab3_manual_summary.csv](/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab3_manual_summary.csv)
+- [artifacts/lab3_outlier_analysis.csv](/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab3_outlier_analysis.csv)
+- [artifacts/lab3_profile_before_functions.csv](/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab3_profile_before_functions.csv)
+- [artifacts/lab3_profile_after_functions.csv](/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab3_profile_after_functions.csv)
+
 ## Измеряемые метрики
 - `avg`, `min`, `max`
 - `p50`, `p95`, `p99`

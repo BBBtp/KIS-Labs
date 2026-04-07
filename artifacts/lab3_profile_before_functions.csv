@@ -1,0 +1,31 @@
+function,primitive_calls,total_calls,total_time_s,cumulative_time_s,avg_time_per_call_s
+<lambda> (lab3_analysis.py:134),30,32,0.002921,0.091932,0.002873
+report_room_utilization_n_plus_one (service.py:131),30,31,0.002836,0.09182,0.002962
+<method 'execute' of 'sqlite3.Connection' objects> (~:0),4830,4830,0.084359,0.084359,1.7e-05
+<method 'fetchone' of 'sqlite3.Cursor' objects> (~:0),4800,4800,0.005398,0.005398,1e-06
+before_target (lab3_analysis.py:596),1,2,7.7e-05,0.003099,0.00155
+list_rooms (service.py:28),30,30,1.5e-05,0.002154,7.2e-05
+<method 'fetchall' of 'sqlite3.Cursor' objects> (~:0),30,30,0.001594,0.001594,5.3e-05
+<built-in method builtins.round> (~:0),2400,2400,0.000945,0.000945,0.0
+run (thread.py:53),3,3,1.7e-05,0.00026,8.7e-05
+<method 'append' of 'list' objects> (~:0),2400,2400,0.000259,0.000259,0.0
+_check_if_path_changed (polling_path_watcher.py:95),2,4,1.6e-05,0.000249,6.2e-05
+task (polling_path_watcher.py:89),3,3,1.5e-05,0.000231,7.7e-05
+_schedule (polling_path_watcher.py:88),4,4,5e-06,0.00012,3e-05
+submit (thread.py:164),4,4,2.8e-05,0.000115,2.9e-05
+path_modification_time (util.py:83),2,4,9e-06,9.3e-05,2.3e-05
+<method 'disable' of '_lsprof.Profiler' objects> (~:0),1,1,6.2e-05,6.2e-05,6.2e-05
+_adjust_thread_count (thread.py:183),4,4,5e-06,5.3e-05,1.3e-05
+_do_with_retries (util.py:168),2,4,1.1e-05,5.3e-05,1.3e-05
+acquire (threading.py:447),4,4,1.3e-05,4.7e-05,1.2e-05
+<lambda> (util.py:104),2,4,1.2e-05,4.2e-05,1e-05
+__init__ (_base.py:328),4,4,7e-06,3e-05,8e-06
+__init__ (threading.py:256),4,4,1.6e-05,2.4e-05,6e-06
+wait (threading.py:302),4,4,1.2e-05,2.4e-05,6e-06
+set_result (_base.py:537),4,4,1e-05,2e-05,5e-06
+__enter__ (threading.py:278),12,12,7e-06,1e-05,1e-06
+set_running_or_notify_cancel (_base.py:497),4,4,6e-06,1e-05,2e-06
+_retry_dance (util.py:203),8,8,9e-06,9e-06,1e-06
+<built-in method posix.stat> (~:0),2,4,2e-05,9e-06,2e-06
+__exit__ (threading.py:281),12,12,5e-06,6e-06,0.0
+RLock (threading.py:110),4,4,6e-06,6e-06,1e-06

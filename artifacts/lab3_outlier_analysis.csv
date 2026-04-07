@@ -1,0 +1,13 @@
+operation,variant,data_size,q1,q3,iqr,lower_bound,upper_bound,outliers,outlier_count,strategy
+availability_search,baseline,100,0.08,0.086,0.006,0.071,0.095,0.152,1,replace_with_median
+availability_search,baseline,1000,0.101,0.109,0.008,0.089,0.121,0.218,1,replace_with_median
+availability_search,baseline,10000,0.308,0.344,0.036,0.254,0.398,0.472,1,replace_with_median
+booking_attempt,baseline,100,0.736,1.155,0.419,0.107,1.784,,0,keep
+booking_attempt,baseline,1000,0.711,1.246,0.535,-0.092,2.048,,0,keep
+booking_attempt,baseline,10000,0.669,0.882,0.213,0.35,1.202,2.071,1,replace_with_median
+room_utilization_report,after,100,0.156,0.175,0.019,0.128,0.203,0.206,1,replace_with_median
+room_utilization_report,after,1000,0.323,0.384,0.061,0.232,0.476,,0,keep
+room_utilization_report,after,10000,2.294,2.407,0.113,2.125,2.577,,0,keep
+room_utilization_report,before,100,0.978,1.031,0.053,0.899,1.11,1.121,1,replace_with_median
+room_utilization_report,before,1000,1.128,1.186,0.058,1.041,1.273,1.310,1,replace_with_median
+room_utilization_report,before,10000,3.088,3.218,0.13,2.893,3.413,3.458,1,replace_with_median

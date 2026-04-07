@@ -2,23 +2,11 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta
 import json
+from pathlib import Path
 
 import pandas as pd
 import streamlit as st
 
-from benchmark import (
-    BENCHMARK_DB_PATH,
-    JSON_PATH,
-    REPORT_PATH,
-    SUMMARY_PATH,
-    measure_availability,
-    measure_db_connection_latency,
-    measure_reliability,
-    measure_resource_efficiency,
-    persist_results,
-    run_benchmark_suite,
-    write_outputs,
-)
 from booking_system.db import DB_PATH, get_connection, init_db
 from booking_system.service import (
     ReservationRequest,
@@ -28,7 +16,17 @@ from booking_system.service import (
     get_reservation_counts,
     list_active_reservations,
     list_rooms,
-    report_room_utilization_n_plus_one,
+    report_room_utilization_optimized,
+)
+from lab3_analysis import (
+    DATASET_PATH as LAB3_DATASET_PATH,
+    JSON_SUMMARY_PATH as LAB3_SUMMARY_PATH,
+    MANUAL_SUMMARY_PATH as LAB3_MANUAL_SUMMARY_PATH,
+    OUTLIERS_PATH as LAB3_OUTLIERS_PATH,
+    PROFILE_FUNCTIONS_AFTER_PATH as LAB3_PROFILE_AFTER_PATH,
+    PROFILE_FUNCTIONS_BEFORE_PATH as LAB3_PROFILE_BEFORE_PATH,
+    REPORT_PATH as LAB3_REPORT_PATH,
+    main as run_lab3_analysis,
 )
 
 
@@ -214,8 +212,8 @@ def render_cancellation(connection):
 
 def render_report(connection):
     st.subheader("Отчет по загрузке комнат")
-    st.caption("Этот отчет содержит преднамеренную проблему производительности N+1.")
-    report = report_room_utilization_n_plus_one(connection)
+    st.caption("Используется оптимизированный вариант отчета без N+1-запросов.")
+    report = report_room_utilization_optimized(connection)
     st.dataframe(
         pd.DataFrame(
             [
@@ -233,326 +231,135 @@ def render_report(connection):
     )
 
 
-def load_benchmark_results(connection) -> pd.DataFrame:
-    try:
-        rows = connection.execute(
-            """
-            SELECT
-                scenario,
-                dataset_size,
-                started_at,
-                finished_at,
-                iterations,
-                avg_ms,
-                min_ms,
-                max_ms,
-                p50_ms,
-                p95_ms,
-                p99_ms,
-                stddev_ms,
-                throughput_ops,
-                cpu_ms,
-                peak_memory_kb,
-                notes
-            FROM metrics_runs
-            ORDER BY dataset_size, scenario
-            """
-        ).fetchall()
-        if rows:
-            dataframe = pd.DataFrame([dict(row) for row in rows])
-            dataframe["operation"] = dataframe["scenario"].str.split("@").str[0]
-            return dataframe
-    except Exception:
-        pass
-
-    if JSON_PATH.exists():
-        payload = json.loads(JSON_PATH.read_text(encoding="utf-8"))
-        dataframe = pd.DataFrame(payload)
-        if not dataframe.empty:
-            dataframe["scenario"] = (
-                dataframe["operation"] + "@" + dataframe["dataset_size"].astype(str)
-            )
-            dataframe["throughput_ops"] = dataframe["throughput_ops_sec"]
-        return dataframe
-    return pd.DataFrame()
+def load_csv_dataframe(path: Path) -> pd.DataFrame:
+    if not path.exists():
+        return pd.DataFrame()
+    return pd.read_csv(path)
 
 
-def load_system_summary() -> dict:
-    if not SUMMARY_PATH.exists():
+def load_lab3_summary() -> dict:
+    if not LAB3_SUMMARY_PATH.exists():
         return {}
-    return json.loads(SUMMARY_PATH.read_text(encoding="utf-8"))
+    return json.loads(LAB3_SUMMARY_PATH.read_text(encoding="utf-8"))
 
 
 def render_benchmarks(connection):
-    st.subheader("Бенчмарки и аналитика")
-    st.caption("Здесь можно запускать benchmark, смотреть графики и читать итоговый Markdown-отчет.")
+    _ = connection
+    st.subheader("Лабораторная работа №3")
+    st.caption("Ручное профилирование, cProfile, очистка выбросов и сравнение до/после оптимизации.")
 
-    if st.button("Запустить benchmark", use_container_width=True):
-        with st.spinner("Выполняем benchmark и обновляем артефакты..."):
-            BENCHMARK_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-            if BENCHMARK_DB_PATH.exists():
-                BENCHMARK_DB_PATH.unlink()
+    if st.button("Запустить анализ ЛР3", use_container_width=True):
+        with st.spinner("Собираем замеры и обновляем артефакты ЛР3..."):
+            run_lab3_analysis()
+        st.success("Анализ ЛР3 завершен. Таблицы и файлы обновлены.")
 
-            with get_connection(BENCHMARK_DB_PATH) as benchmark_connection:
-                results, room_count, cancelled_share = run_benchmark_suite(benchmark_connection)
-                system_summary = {
-                    "db_connection_latency": measure_db_connection_latency(),
-                    "availability": measure_availability(),
-                    "reliability": measure_reliability(benchmark_connection),
-                    "resource_efficiency": measure_resource_efficiency(results),
-                }
+    manual_df = load_csv_dataframe(LAB3_MANUAL_SUMMARY_PATH)
+    outliers_df = load_csv_dataframe(LAB3_OUTLIERS_PATH)
+    dataset_df = load_csv_dataframe(LAB3_DATASET_PATH)
+    profile_before_df = load_csv_dataframe(LAB3_PROFILE_BEFORE_PATH)
+    profile_after_df = load_csv_dataframe(LAB3_PROFILE_AFTER_PATH)
+    summary = load_lab3_summary()
 
-            persist_error = None
-            try:
-                persist_results(connection, results)
-            except Exception as error:
-                persist_error = str(error)
-
-            write_outputs(
-                results,
-                room_count=room_count,
-                cancelled_share=cancelled_share,
-                system_summary=system_summary,
-            )
-        st.success("Benchmark завершен. Таблицы, графики и Markdown-отчет обновлены.")
-        if persist_error:
-            st.warning(
-                "Основная таблица metrics_runs не обновилась из-за блокировки базы, "
-                "но файлы benchmark_results/performance_report/system_characteristics обновлены."
-            )
-
-    benchmark_df = load_benchmark_results(connection)
-    if benchmark_df.empty:
-        st.info("Результатов benchmark пока нет. Нажми кнопку выше, чтобы выполнить замеры.")
+    if manual_df.empty or outliers_df.empty or dataset_df.empty or not summary:
+        st.info("Артефакты ЛР3 пока не найдены. Нажми кнопку выше, чтобы выполнить анализ.")
         return
 
-    system_summary = load_system_summary()
-
-    latest_10k = benchmark_df[benchmark_df["dataset_size"] == benchmark_df["dataset_size"].max()]
-    slow_row = latest_10k[latest_10k["operation"] == "slow_report_n_plus_one"].iloc[0]
-    fast_row = latest_10k[latest_10k["operation"] == "optimized_report"].iloc[0]
-    best_throughput_row = benchmark_df.loc[benchmark_df["throughput_ops"].idxmax()]
-    peak_memory_row = benchmark_df.loc[benchmark_df["peak_memory_kb"].idxmax()]
+    comparison_df = manual_df[
+        manual_df["operation"] == "room_utilization_report"
+    ][["variant", "data_size", "mean_ms", "median_ms", "stddev_ms", "min_ms", "max_ms"]].copy()
+    comparison_pivot = comparison_df.pivot(index="data_size", columns="variant", values="mean_ms")
+    comparison_rows = []
+    if {"before", "after"}.issubset(comparison_pivot.columns):
+        for data_size, row in comparison_pivot.iterrows():
+            before = float(row["before"])
+            after = float(row["after"])
+            comparison_rows.append(
+                {
+                    "Объем данных": int(data_size),
+                    "До оптимизации, мс": round(before, 3),
+                    "После оптимизации, мс": round(after, 3),
+                    "Ускорение": round(before / max(after, 0.001), 2),
+                }
+            )
+    comparison_table_df = pd.DataFrame(comparison_rows)
 
     metric_col1, metric_col2, metric_col3, metric_col4 = st.columns(4)
-    metric_col1.metric("Наборов benchmark", int(benchmark_df["dataset_size"].nunique()))
-    metric_col2.metric("Slow/Fast @ max dataset", f"{slow_row['avg_ms'] / max(fast_row['avg_ms'], 0.001):.2f}x")
-    metric_col3.metric("Лучшая throughput", f"{best_throughput_row['throughput_ops']:.1f} ops/s")
-    metric_col4.metric("Пиковая память", f"{peak_memory_row['peak_memory_kb']:.1f} KB")
-
-    if system_summary:
-        st.markdown("#### Системные характеристики")
-        sys_col1, sys_col2, sys_col3, sys_col4 = st.columns(4)
-        sys_col1.metric(
-            "DB connect avg",
-            f"{system_summary['db_connection_latency']['avg_ms']:.3f} мс",
-        )
-        sys_col2.metric(
-            "Availability",
-            f"{system_summary['availability']['availability_percent']:.2f}%",
-        )
-        sys_col3.metric(
-            "Reliability",
-            f"{system_summary['reliability']['reliability_percent']:.2f}%",
-        )
-        sys_col4.metric(
-            "I/O blocks",
-            f"{system_summary['resource_efficiency']['io_input_blocks']:.0f}/"
-            f"{system_summary['resource_efficiency']['io_output_blocks']:.0f}",
-        )
-
-    st.markdown("#### До улучшения и после улучшения")
-    st.caption(
-        "До улучшения: `slow_report_n_plus_one` с N+1-запросами. "
-        "После улучшения: `optimized_report` на одном SQL-запросе."
+    metric_col1.metric("Размеры наборов", len(summary["dataset_sizes"]))
+    metric_col2.metric("Проблемная функция", summary["problem_function_before"]["function"].split(" ")[0])
+    metric_col3.metric("Сложность", summary["complexity"]["complexity_class"])
+    metric_col4.metric(
+        "Выбросов",
+        int(pd.to_numeric(outliers_df["outlier_count"], errors="coerce").fillna(0).sum()),
     )
 
-    comparison_df = benchmark_df[
-        benchmark_df["operation"].isin(["slow_report_n_plus_one", "optimized_report"])
-    ][
-        [
-            "dataset_size",
-            "operation",
-            "avg_ms",
-            "p95_ms",
-            "throughput_ops",
-            "cpu_ms",
-            "peak_memory_kb",
+    st.markdown("#### Ключевой вывод")
+    st.write(
+        f"Самая медленная функция до оптимизации: `{summary['problem_function_before']['function']}`. "
+        f"После исправления используется `{summary['problem_function_after']['function']}`. "
+        f"По анализу кода и профилирования проблемный алгоритм классифицирован как "
+        f"`{summary['complexity']['complexity_class']}`."
+    )
+
+    if not comparison_table_df.empty:
+        st.markdown("#### Сравнение до и после оптимизации")
+        st.dataframe(comparison_table_df, use_container_width=True, hide_index=True)
+        chart_df = comparison_table_df.set_index("Объем данных")[
+            ["До оптимизации, мс", "После оптимизации, мс"]
         ]
-    ].copy()
-    comparison_df["Версия"] = comparison_df["operation"].map(
-        {
-            "slow_report_n_plus_one": "До улучшения",
-            "optimized_report": "После улучшения",
-        }
-    )
-    comparison_df["Операция"] = comparison_df["operation"]
+        st.line_chart(chart_df)
 
-    before_df = comparison_df[comparison_df["Версия"] == "До улучшения"][
-        ["dataset_size", "Операция", "avg_ms", "p95_ms", "throughput_ops", "cpu_ms", "peak_memory_kb"]
-    ].rename(
+    st.markdown("#### Агрегированные данные после очистки")
+    display_manual_df = manual_df.rename(
         columns={
-            "dataset_size": "Объем данных",
-            "avg_ms": "avg, мс",
-            "p95_ms": "p95, мс",
-            "throughput_ops": "throughput, ops/s",
-            "cpu_ms": "CPU, мс",
-            "peak_memory_kb": "RAM peak, KB",
-        }
-    )
-    after_df = comparison_df[comparison_df["Версия"] == "После улучшения"][
-        ["dataset_size", "Операция", "avg_ms", "p95_ms", "throughput_ops", "cpu_ms", "peak_memory_kb"]
-    ].rename(
-        columns={
-            "dataset_size": "Объем данных",
-            "avg_ms": "avg, мс",
-            "p95_ms": "p95, мс",
-            "throughput_ops": "throughput, ops/s",
-            "cpu_ms": "CPU, мс",
-            "peak_memory_kb": "RAM peak, KB",
-        }
-    )
-
-    before_col, after_col = st.columns(2)
-    with before_col:
-        st.markdown("##### До улучшения")
-        st.dataframe(before_df, use_container_width=True, hide_index=True)
-    with after_col:
-        st.markdown("##### После улучшения")
-        st.dataframe(after_df, use_container_width=True, hide_index=True)
-
-    improvement_rows = []
-    for dataset_size in sorted(comparison_df["dataset_size"].unique()):
-        slow_entry = comparison_df[
-            (comparison_df["dataset_size"] == dataset_size)
-            & (comparison_df["Версия"] == "До улучшения")
-        ].iloc[0]
-        fast_entry = comparison_df[
-            (comparison_df["dataset_size"] == dataset_size)
-            & (comparison_df["Версия"] == "После улучшения")
-        ].iloc[0]
-        improvement_rows.append(
-            {
-                "Объем данных": dataset_size,
-                "Ускорение (avg)": round(float(slow_entry["avg_ms"]) / max(float(fast_entry["avg_ms"]), 0.001), 2),
-                "Снижение p95, %": round((1 - float(fast_entry["p95_ms"]) / max(float(slow_entry["p95_ms"]), 0.001)) * 100, 2),
-                "Рост throughput, %": round((float(fast_entry["throughput_ops"]) / max(float(slow_entry["throughput_ops"]), 0.001) - 1) * 100, 2),
-                "Снижение CPU, %": round((1 - float(fast_entry["cpu_ms"]) / max(float(slow_entry["cpu_ms"]), 0.001)) * 100, 2),
-                "Снижение RAM, %": round((1 - float(fast_entry["peak_memory_kb"]) / max(float(slow_entry["peak_memory_kb"]), 0.001)) * 100, 2),
-            }
-        )
-    improvement_df = pd.DataFrame(improvement_rows)
-    st.markdown("#### Что улучшилось после оптимизации")
-    st.dataframe(improvement_df, use_container_width=True, hide_index=True)
-
-    st.markdown("#### Полная таблица результатов")
-    display_df = benchmark_df[
-        [
-            "dataset_size",
-            "operation",
-            "iterations",
-            "avg_ms",
-            "min_ms",
-            "max_ms",
-            "p50_ms",
-            "p95_ms",
-            "p99_ms",
-            "stddev_ms",
-            "throughput_ops",
-            "cpu_ms",
-            "peak_memory_kb",
-            "notes",
-        ]
-    ].rename(
-        columns={
-            "dataset_size": "Объем данных",
             "operation": "Операция",
-            "iterations": "Итерации",
-            "avg_ms": "avg, мс",
-            "min_ms": "min, мс",
-            "max_ms": "max, мс",
-            "p50_ms": "p50, мс",
-            "p95_ms": "p95, мс",
-            "p99_ms": "p99, мс",
-            "stddev_ms": "stddev, мс",
-            "throughput_ops": "throughput, ops/s",
-            "cpu_ms": "CPU, мс",
-            "peak_memory_kb": "RAM peak, KB",
-            "notes": "Описание",
+            "variant": "Вариант",
+            "data_size": "Объем данных",
+            "measurements": "Замеров",
+            "mean_ms": "Среднее, мс",
+            "median_ms": "Медиана, мс",
+            "stddev_ms": "Std, мс",
+            "min_ms": "Мин, мс",
+            "max_ms": "Макс, мс",
+            "ci95_low_ms": "CI95 low",
+            "ci95_high_ms": "CI95 high",
         }
     )
-    st.dataframe(display_df, use_container_width=True, hide_index=True)
+    st.dataframe(display_manual_df, use_container_width=True, hide_index=True)
 
-    st.markdown("#### Графики: до и после улучшения")
-    slow_fast_df = benchmark_df[
-        benchmark_df["operation"].isin(["slow_report_n_plus_one", "optimized_report"])
-    ]
+    st.markdown("#### Анализ выбросов по IQR")
+    display_outliers_df = outliers_df.rename(
+        columns={
+            "operation": "Операция",
+            "variant": "Вариант",
+            "data_size": "Объем данных",
+            "q1": "Q1",
+            "q3": "Q3",
+            "iqr": "IQR",
+            "lower_bound": "Нижняя граница",
+            "upper_bound": "Верхняя граница",
+            "outliers": "Выбросы",
+            "outlier_count": "Количество",
+            "strategy": "Стратегия",
+        }
+    )
+    st.dataframe(display_outliers_df, use_container_width=True, hide_index=True)
 
-    avg_chart_df = slow_fast_df.pivot(index="dataset_size", columns="operation", values="avg_ms").rename(
-        columns={
-            "slow_report_n_plus_one": "До улучшения",
-            "optimized_report": "После улучшения",
-        }
-    )
-    p95_chart_df = slow_fast_df.pivot(index="dataset_size", columns="operation", values="p95_ms").rename(
-        columns={
-            "slow_report_n_plus_one": "До улучшения",
-            "optimized_report": "После улучшения",
-        }
-    )
-    throughput_chart_df = slow_fast_df.pivot(index="dataset_size", columns="operation", values="throughput_ops").rename(
-        columns={
-            "slow_report_n_plus_one": "До улучшения",
-            "optimized_report": "После улучшения",
-        }
-    )
-    cpu_chart_df = slow_fast_df.pivot(index="dataset_size", columns="operation", values="cpu_ms").rename(
-        columns={
-            "slow_report_n_plus_one": "До улучшения",
-            "optimized_report": "После улучшения",
-        }
-    )
-    ram_chart_df = slow_fast_df.pivot(index="dataset_size", columns="operation", values="peak_memory_kb").rename(
-        columns={
-            "slow_report_n_plus_one": "До улучшения",
-            "optimized_report": "После улучшения",
-        }
-    )
+    st.markdown("#### cProfile: проблемные функции")
+    profile_before_col, profile_after_col = st.columns(2)
+    with profile_before_col:
+        st.markdown("##### До оптимизации")
+        st.dataframe(profile_before_df.head(10), use_container_width=True, hide_index=True)
+    with profile_after_col:
+        st.markdown("##### После оптимизации")
+        st.dataframe(profile_after_df.head(10), use_container_width=True, hide_index=True)
 
-    chart_col1, chart_col2 = st.columns(2)
-    with chart_col1:
-        st.markdown("##### Среднее время выполнения")
-        st.line_chart(avg_chart_df)
-        st.markdown("##### Пропускная способность")
-        st.line_chart(throughput_chart_df)
-        st.markdown("##### Время CPU")
-        st.line_chart(cpu_chart_df)
-    with chart_col2:
-        st.markdown("##### 95-й перцентиль")
-        st.line_chart(p95_chart_df)
-        st.markdown("##### Пиковая память")
-        st.line_chart(ram_chart_df)
+    st.markdown("#### Датасет для ЛР4")
+    st.caption(f"Файл: {LAB3_DATASET_PATH}")
+    st.dataframe(dataset_df, use_container_width=True, hide_index=True)
 
-    gain_chart_df = improvement_df.set_index("Объем данных")[
-        ["Ускорение (avg)", "Рост throughput, %", "Снижение CPU, %", "Снижение RAM, %"]
-    ]
-    st.markdown("#### График эффекта оптимизации")
-    st.bar_chart(gain_chart_df)
-
-    st.markdown("#### Markdown-отчет")
-    if REPORT_PATH.exists():
-        report_text = REPORT_PATH.read_text(encoding="utf-8")
-        st.download_button(
-            "Скачать отчет .md",
-            data=report_text,
-            file_name="performance_report.md",
-            mime="text/markdown",
-            use_container_width=True,
-        )
-        with st.expander("Показать содержимое отчета", expanded=False):
-            st.markdown(report_text)
-    else:
-        st.info("Файл Markdown-отчета пока не создан.")
+    if LAB3_REPORT_PATH.exists():
+        st.markdown("#### Текстовый отчет")
+        st.code(LAB3_REPORT_PATH.read_text(encoding="utf-8"), language="markdown")
 
 
 def main():

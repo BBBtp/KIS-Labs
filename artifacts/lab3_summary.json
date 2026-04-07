@@ -1,0 +1,44 @@
+{
+  "dataset_sizes": [
+    100,
+    1000,
+    10000
+  ],
+  "manual_repeats": 5,
+  "profile_repeats": 30,
+  "problem_function_before": {
+    "function": "report_room_utilization_n_plus_one (service.py:131)",
+    "primitive_calls": 30,
+    "total_calls": 31,
+    "total_time_s": 0.002836,
+    "cumulative_time_s": 0.09182,
+    "avg_time_per_call_s": 0.002962
+  },
+  "problem_function_after": {
+    "function": "report_room_utilization_optimized (service.py:158)",
+    "primitive_calls": 30,
+    "total_calls": 30,
+    "total_time_s": 0.000725,
+    "cumulative_time_s": 0.065397,
+    "avg_time_per_call_s": 0.00218
+  },
+  "complexity": {
+    "operation": "room_utilization_report",
+    "variant": "before",
+    "growth_factors": [
+      {
+        "from_size": 100,
+        "to_size": 1000,
+        "time_growth_factor": 1.16
+      },
+      {
+        "from_size": 1000,
+        "to_size": 10000,
+        "time_growth_factor": 2.711
+      }
+    ],
+    "slope": 0.249,
+    "complexity_class": "O(n)",
+    "measured_complexity_class": "O(log n)"
+  }
+}

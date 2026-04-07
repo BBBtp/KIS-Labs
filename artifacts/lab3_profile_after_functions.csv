@@ -1,0 +1,11 @@
+function,primitive_calls,total_calls,total_time_s,cumulative_time_s,avg_time_per_call_s
+after_target (lab3_analysis.py:601),1,1,7.5e-05,0.065553,0.065553
+<lambda> (lab3_analysis.py:137),30,30,7.5e-05,0.065472,0.002182
+report_room_utilization_optimized (service.py:158),30,30,0.000725,0.065397,0.00218
+<method 'execute' of 'sqlite3.Connection' objects> (~:0),30,30,0.062575,0.062575,0.002086
+<method 'fetchall' of 'sqlite3.Cursor' objects> (~:0),30,30,0.00147,0.00147,4.9e-05
+<built-in method builtins.round> (~:0),2400,2400,0.000626,0.000626,0.0
+<method 'disable' of '_lsprof.Profiler' objects> (~:0),1,1,6.3e-05,6.3e-05,6.3e-05
+build_operations (lab3_analysis.py:97),1,1,6e-06,6e-06,6e-06
+__init__ (<string>:2),4,4,0.0,0.0,0.0
+optimized_report_builder (lab3_analysis.py:136),1,1,0.0,0.0,0.0

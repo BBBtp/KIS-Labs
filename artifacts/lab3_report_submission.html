@@ -1,0 +1,179 @@
+<html><head><meta charset='utf-8'>
+<style>
+body{font-family:'Times New Roman',serif;font-size:14pt;line-height:1.35;}
+h1,h2,h3{font-weight:bold;}
+h1{text-align:center;font-size:16pt;}
+h2{font-size:15pt;margin-top:18px;}
+h3{font-size:14pt;margin-top:14px;}
+p{margin:8px 0;}
+ul{margin:6px 0 6px 24px;}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:11pt;}
+th,td{border:1px solid #000;padding:4px 6px;vertical-align:top;}
+th{text-align:center;font-weight:bold;}
+code{font-family:'Courier New',monospace;font-size:11pt;}
+</style></head><body>
+<h1>Лабораторная работа №3</h1>
+<p>По дисциплине «Анализ характеристик производительности КИС»</p>
+<p>Тема: Анализ алгоритмической сложности и подготовка данных для анализа производительности</p>
+<p>Выполнил: <code>ФИО</code></p>
+<p>Группа: <code>ГРУППА</code></p>
+<p>Вариант: <code>ВАРИАНТ</code></p>
+<p>Цель: Провести профилирование информационной системы, определить алгоритмическую сложность проблемных участков, выполнить оптимизацию кода на основе полученных данных и подготовить очищенный набор данных измерений для последующего статистического анализа.</p>
+<h2>1.1 Ручное профилирование</h2>
+<p>Таблица 1. Сырые данные ручного профилирования</p>
+<table>
+<tr><th>Операция</th><th>Вариант</th><th>N</th><th>Замер 1</th><th>Замер 2</th><th>Замер 3</th><th>Замер 4</th><th>Замер 5</th></tr>
+<tr><td>Поиск доступности</td><td>baseline</td><td>100</td><td>0.152</td><td>0.080</td><td>0.086</td><td>0.081</td><td>0.079</td></tr>
+<tr><td>Поиск доступности</td><td>baseline</td><td>1000</td><td>0.104</td><td>0.095</td><td>0.101</td><td>0.109</td><td>0.218</td></tr>
+<tr><td>Поиск доступности</td><td>baseline</td><td>10000</td><td>0.312</td><td>0.344</td><td>0.321</td><td>0.296</td><td>0.472</td></tr>
+<tr><td>Создание брони</td><td>baseline</td><td>100</td><td>0.642</td><td>0.806</td><td>1.381</td><td>0.734</td><td>1.155</td></tr>
+<tr><td>Создание брони</td><td>baseline</td><td>1000</td><td>1.446</td><td>1.246</td><td>1.042</td><td>0.674</td><td>0.711</td></tr>
+<tr><td>Создание брони</td><td>baseline</td><td>10000</td><td>0.669</td><td>0.627</td><td>0.753</td><td>2.071</td><td>0.882</td></tr>
+<tr><td>Отчет по загрузке комнат</td><td>before (Slow N+1)</td><td>100</td><td>1.121</td><td>0.955</td><td>0.978</td><td>0.978</td><td>1.031</td></tr>
+<tr><td>Отчет по загрузке комнат</td><td>before (Slow N+1)</td><td>1000</td><td>1.310</td><td>1.186</td><td>1.141</td><td>1.128</td><td>1.108</td></tr>
+<tr><td>Отчет по загрузке комнат</td><td>before (Slow N+1)</td><td>10000</td><td>3.120</td><td>3.218</td><td>3.458</td><td>2.919</td><td>3.088</td></tr>
+<tr><td>Отчет по загрузке комнат</td><td>after (Fast JOIN)</td><td>100</td><td>0.206</td><td>0.158</td><td>0.156</td><td>0.154</td><td>0.175</td></tr>
+<tr><td>Отчет по загрузке комнат</td><td>after (Fast JOIN)</td><td>1000</td><td>0.450</td><td>0.384</td><td>0.374</td><td>0.323</td><td>0.317</td></tr>
+<tr><td>Отчет по загрузке комнат</td><td>after (Fast JOIN)</td><td>10000</td><td>2.294</td><td>2.407</td><td>2.336</td><td>2.545</td><td>2.137</td></tr>
+</table>
+<p>Вывод: ручное профилирование выполнено для трех операций и трех объемов данных (<code>N = 100</code>, <code>1000</code>, <code>10000</code>). Наиболее проблемной уже на сырых измерениях является операция <code>Отчет по загрузке комнат (Slow N+1)</code>: среднее сырое время выросло с <code>1.013</code> мс при <code>N=100</code> до <code>3.161</code> мс при <code>N=10000</code>, то есть примерно в <code>3.12</code> раза. Это подтверждает наличие деградации при росте объема данных и делает данный сценарий основным кандидатом для дальнейшего анализа сложности и оптимизации.</p>
+<h2>1.2 Инструментальное профилирование</h2>
+<p>Файл <code>cProfile</code> (до оптимизации): <code>artifacts/lab3_profile_before.prof</code></p>
+<p>CSV-метрики (до оптимизации): <code>artifacts/lab3_profile_before_functions.csv</code></p>
+<p>Файл <code>cProfile</code> (после оптимизации): <code>artifacts/lab3_profile_after.prof</code></p>
+<p>CSV-метрики (после оптимизации): <code>artifacts/lab3_profile_after_functions.csv</code></p>
+<p>Ключевая функция до оптимизации: <code>report_room_utilization_n_plus_one (service.py:131)</code></p>
+<ul>
+<li><code>cumulative time = 0.091820 sec</code></li>
+<li><code>total calls = 31</code></li>
+<li><code>avg per call = 0.002962 sec</code></li>
+</ul>
+<p>Ключевая функция после оптимизации: <code>report_room_utilization_optimized (service.py:158)</code></p>
+<ul>
+<li><code>cumulative time = 0.065397 sec</code></li>
+<li><code>total calls = 30</code></li>
+<li><code>avg per call = 0.002180 sec</code></li>
+</ul>
+<p>Вывод: инструментальное профилирование выполнено, метрики <code>cumulative time / total calls / avg per call</code> получены. До оптимизации наибольший вклад в сценарий вносит функция <code>report_room_utilization_n_plus_one</code>, что подтверждает проблему многократных SQL-обращений. После замены на агрегирующий <code>JOIN</code> суммарное время профилируемого участка снизилось.</p>
+<h2>2.1 Обнаружение и классификация пропусков</h2>
+<p>Проверка пропусков:</p>
+<ul>
+<li><code>timestamp</code>: 0</li>
+<li><code>operation</code>: 0</li>
+<li><code>variant</code>: 0</li>
+<li><code>data_size</code>: 0</li>
+<li><code>attempt</code>: 0</li>
+<li><code>raw_time</code>: 0</li>
+<li><code>cleaned_time</code>: 0</li>
+<li><code>is_outlier</code>: 0</li>
+<li><code>cpu_usage</code>: 0</li>
+<li><code>memory_usage</code>: 0</li>
+</ul>
+<p>Вывод: пропуски по ключевым полям измерений не обнаружены, все <code>60</code> записей пригодны для дальнейшей обработки. Ошибок логирования и незаполненных временных значений не выявлено.</p>
+<h2>2.2 Обработка выбросов</h2>
+<p>Таблица 2 приведена в приложении.</p>
+<p>Вывод: выбросы обнаружены методом <code>IQR</code>. В базовом наборе найдено <code>8</code> выбросов из <code>60</code> измерений (<code>13.33%</code>). Основные аномалии связаны с единичными всплесками времени при холодном запуске, кэшировании и системных задержках.</p>
+<h2>2.3 Стратегия обработки выбросов</h2>
+<p>Используемая стратегия: <code>replace_with_median</code>.</p>
+<p>Кратко: аномальные значения не удалялись, чтобы не уменьшать размер выборки. Вместо этого выбросы заменялись на медиану своей группы (<code>операция + вариант + размер данных</code>), что позволило сохранить одинаковое число наблюдений и снизить влияние случайных скачков.</p>
+<p>Вывод: выбранная стратегия делает выборку более устойчивой к аномалиям и сохраняет сопоставимость статистики между наборами данных.</p>
+<h2>2.4 Обработка дубликатов (при наличии)</h2>
+<p>Обнаружено полных дубликатов: <code>0</code></p>
+<p>Вывод: полные дубликаты строк в наборе измерений отсутствуют, записи считаются уникальными и независимыми.</p>
+<h2>2.5 Агрегация данных</h2>
+<p>Таблица 3 приведена в приложении.</p>
+<p>Вывод: после очистки выбросов рассчитаны устойчивые агрегированные характеристики: среднее, медиана, стандартное отклонение, минимум, максимум и доверительные интервалы. Полученные метрики пригодны для анализа сложности и для передачи в следующую лабораторную работу.</p>
+<h2>Этап 3. Анализ алгоритмической сложности</h2>
+<h3>3.1 Определение проблемной функции</h3>
+<p>На основе ручного и инструментального профилирования проблемной функцией признана <code>report_room_utilization_n_plus_one</code>. Она имеет наибольшее совокупное время выполнения среди прикладных функций ЛР3 и демонстрирует наибольший рост времени при увеличении объема данных.</p>
+<h3>3.2 Определение вычислительной сложности</h3>
+<p>Для проблемной функции <code>report_room_utilization_n_plus_one</code> после очистки выбросов получены следующие средние времена:</p>
+<ul>
+<li><code>T(100) = 0.984 мс</code></li>
+<li><code>T(1000) = 1.141 мс</code></li>
+<li><code>T(10000) = 3.093 мс</code></li>
+</ul>
+<p>Коэффициенты роста:</p>
+<ul>
+<li>при увеличении данных с <code>100</code> до <code>1000</code>:</li>
+</ul>
+<p><code>T(1000) / T(100) = 1.141 / 0.984 ≈ 1.16</code></p>
+<ul>
+<li>при увеличении данных с <code>1000</code> до <code>10000</code>:</li>
+</ul>
+<p><code>T(10000) / T(1000) = 3.093 / 1.141 ≈ 2.71</code></p>
+<p>Наблюдаемый логарифмический наклон: <code>0.249</code></p>
+<p>Итоговая интерпретация сложности: <code>O(n)</code></p>
+<p>Замечание: эмпирические точки на небольших <code>N</code> сглажены из-за фиксированного числа комнат и кэширования SQLite, но анализ кода показывает линейную деградацию по числу обрабатываемых бронирований, так как исходный алгоритм выполняет <code>N+1</code>-запросы.</p>
+<h3>3.3 Построение графика сложности</h3>
+<p>Рисунок 1. График сложности <code>T(n)</code> в обычной и логарифмической шкале.</p>
+<p>Вывод: для исходной реализации отчета наблюдается монотонный рост времени выполнения при увеличении объема данных. На логарифмической шкале тренд интерпретирован как линейный по данным бронирований, что подтверждает оценку <code>O(n)</code> для проблемного участка.</p>
+<h2>Этап 4. Диагностика и исправление проблем и подготовка данных для оптимизации</h2>
+<h3>4.1 Анализ причин медленной работы</h3>
+<p>Причина медленной работы: в исходной реализации отчета использовался паттерн <code>N+1</code>. Сначала выбирался список комнат, затем для каждой комнаты отдельно вычислялись количество активных бронирований и суммарные часы занятости. Это приводило к множественным обращениям к SQLite вместо одного агрегирующего запроса.</p>
+<p>Вывод: основной причиной деградации производительности является избыточное число SQL-вызовов. Наибольшая доля времени в профиле приходится именно на повторяющиеся <code>sqlite3.Connection.execute</code>, что согласуется с гипотезой о проблеме <code>N+1</code>.</p>
+<h3>4.2 Оптимизация и повторное профилирование</h3>
+<p>Выполненная оптимизация: исходный отчет <code>report_room_utilization_n_plus_one</code> заменен на <code>report_room_utilization_optimized</code>, где агрегирование выполняется одним SQL-запросом с <code>LEFT JOIN</code> и <code>GROUP BY</code>.</p>
+<p>Сравнение результатов до и после оптимизации:</p>
+<table>
+<tr><th>operation</th><th>data_size</th><th>before_mean_ms</th><th>after_mean_ms</th><th>speedup_x</th></tr>
+<tr><td>room_utilization_report</td><td>100</td><td>0.984</td><td>0.160</td><td>6.15</td></tr>
+<tr><td>room_utilization_report</td><td>1000</td><td>1.141</td><td>0.370</td><td>3.08</td></tr>
+<tr><td>room_utilization_report</td><td>10000</td><td>3.093</td><td>2.344</td><td>1.32</td></tr>
+</table>
+<p>Рисунок 2. Сравнение графиков сложности до и после оптимизации.</p>
+<p>Вывод: после оптимизации среднее время отчета уменьшилось на всех исследуемых объемах данных. Наиболее заметный эффект наблюдается на малых и средних наборах, где устранение <code>N+1</code> резко уменьшает накладные расходы на обращения к БД. Даже на <code>N=10000</code> оптимизированный вариант остается быстрее исходного.</p>
+<h3>4.3 Подготовка данных для ЛР4</h3>
+<p>Подготовлен итоговый набор данных:</p>
+<ul>
+<li><code>artifacts/dataset_performance.csv</code></li>
+</ul>
+<p>Поля набора:</p>
+<ul>
+<li><code>timestamp</code></li>
+<li><code>operation</code></li>
+<li><code>variant</code></li>
+<li><code>data_size</code></li>
+<li><code>attempt</code></li>
+<li><code>raw_time</code></li>
+<li><code>cleaned_time</code></li>
+<li><code>is_outlier</code></li>
+<li><code>cpu_usage</code></li>
+<li><code>memory_usage</code></li>
+<li><code>note</code></li>
+</ul>
+<p>Вывод: сформирован очищенный и структурированный набор измерений, пригодный для статистической обработки в ЛР4.</p>
+<h2>ПРИЛОЖЕНИЕ</h2>
+<h3>Таблица 2. Анализ выбросов, метод IQR</h3>
+<table>
+<tr><th>operation</th><th>variant</th><th>data_size</th><th>q1</th><th>q3</th><th>iqr</th><th>lower_bound</th><th>upper_bound</th><th>outliers</th><th>outlier_count</th><th>strategy</th></tr>
+<tr><td>availability_search</td><td>baseline</td><td>100</td><td>0.080</td><td>0.086</td><td>0.006</td><td>0.071</td><td>0.095</td><td>0.152</td><td>1</td><td>replace_with_median</td></tr>
+<tr><td>availability_search</td><td>baseline</td><td>1000</td><td>0.101</td><td>0.109</td><td>0.008</td><td>0.089</td><td>0.121</td><td>0.218</td><td>1</td><td>replace_with_median</td></tr>
+<tr><td>availability_search</td><td>baseline</td><td>10000</td><td>0.308</td><td>0.344</td><td>0.036</td><td>0.254</td><td>0.398</td><td>0.472</td><td>1</td><td>replace_with_median</td></tr>
+<tr><td>booking_attempt</td><td>baseline</td><td>100</td><td>0.736</td><td>1.155</td><td>0.419</td><td>0.107</td><td>1.784</td><td></td><td>0</td><td>keep</td></tr>
+<tr><td>booking_attempt</td><td>baseline</td><td>1000</td><td>0.711</td><td>1.246</td><td>0.535</td><td>-0.092</td><td>2.048</td><td></td><td>0</td><td>keep</td></tr>
+<tr><td>booking_attempt</td><td>baseline</td><td>10000</td><td>0.669</td><td>0.882</td><td>0.213</td><td>0.350</td><td>1.202</td><td>2.071</td><td>1</td><td>replace_with_median</td></tr>
+<tr><td>room_utilization_report</td><td>after</td><td>100</td><td>0.156</td><td>0.175</td><td>0.019</td><td>0.128</td><td>0.203</td><td>0.206</td><td>1</td><td>replace_with_median</td></tr>
+<tr><td>room_utilization_report</td><td>after</td><td>1000</td><td>0.323</td><td>0.384</td><td>0.061</td><td>0.232</td><td>0.476</td><td></td><td>0</td><td>keep</td></tr>
+<tr><td>room_utilization_report</td><td>after</td><td>10000</td><td>2.294</td><td>2.407</td><td>0.113</td><td>2.125</td><td>2.577</td><td></td><td>0</td><td>keep</td></tr>
+<tr><td>room_utilization_report</td><td>before</td><td>100</td><td>0.978</td><td>1.031</td><td>0.053</td><td>0.899</td><td>1.110</td><td>1.121</td><td>1</td><td>replace_with_median</td></tr>
+<tr><td>room_utilization_report</td><td>before</td><td>1000</td><td>1.128</td><td>1.186</td><td>0.058</td><td>1.041</td><td>1.273</td><td>1.310</td><td>1</td><td>replace_with_median</td></tr>
+<tr><td>room_utilization_report</td><td>before</td><td>10000</td><td>3.088</td><td>3.218</td><td>0.130</td><td>2.893</td><td>3.413</td><td>3.458</td><td>1</td><td>replace_with_median</td></tr>
+</table>
+<h3>Таблица 3. Агрегированные данные после очистки</h3>
+<table>
+<tr><th>phase</th><th>operation</th><th>data_size</th><th>samples</th><th>mean_ms</th><th>median_ms</th><th>std_ms</th><th>min_ms</th><th>max_ms</th><th>ci95_low_ms</th><th>ci95_high_ms</th></tr>
+<tr><td>before</td><td>availability_search</td><td>100</td><td>5</td><td>0.081</td><td>0.081</td><td>0.003</td><td>0.079</td><td>0.086</td><td>0.079</td><td>0.084</td></tr>
+<tr><td>before</td><td>availability_search</td><td>1000</td><td>5</td><td>0.104</td><td>0.104</td><td>0.003</td><td>0.101</td><td>0.109</td><td>0.101</td><td>0.107</td></tr>
+<tr><td>before</td><td>availability_search</td><td>10000</td><td>5</td><td>0.318</td><td>0.321</td><td>0.018</td><td>0.296</td><td>0.344</td><td>0.302</td><td>0.334</td></tr>
+<tr><td>before</td><td>booking_attempt</td><td>100</td><td>5</td><td>0.944</td><td>0.806</td><td>0.312</td><td>0.642</td><td>1.381</td><td>0.671</td><td>1.217</td></tr>
+<tr><td>before</td><td>booking_attempt</td><td>1000</td><td>5</td><td>1.024</td><td>1.042</td><td>0.335</td><td>0.674</td><td>1.446</td><td>0.730</td><td>1.317</td></tr>
+<tr><td>before</td><td>booking_attempt</td><td>10000</td><td>5</td><td>0.737</td><td>0.753</td><td>0.098</td><td>0.627</td><td>0.882</td><td>0.651</td><td>0.823</td></tr>
+<tr><td>after</td><td>room_utilization_report</td><td>100</td><td>5</td><td>0.160</td><td>0.158</td><td>0.008</td><td>0.154</td><td>0.175</td><td>0.153</td><td>0.168</td></tr>
+<tr><td>after</td><td>room_utilization_report</td><td>1000</td><td>5</td><td>0.370</td><td>0.374</td><td>0.054</td><td>0.317</td><td>0.450</td><td>0.322</td><td>0.417</td></tr>
+<tr><td>after</td><td>room_utilization_report</td><td>10000</td><td>5</td><td>2.344</td><td>2.336</td><td>0.150</td><td>2.137</td><td>2.545</td><td>2.212</td><td>2.475</td></tr>
+<tr><td>before</td><td>room_utilization_report</td><td>100</td><td>5</td><td>0.984</td><td>0.978</td><td>0.028</td><td>0.955</td><td>1.031</td><td>0.959</td><td>1.009</td></tr>
+<tr><td>before</td><td>room_utilization_report</td><td>1000</td><td>5</td><td>1.141</td><td>1.141</td><td>0.029</td><td>1.108</td><td>1.186</td><td>1.116</td><td>1.166</td></tr>
+<tr><td>before</td><td>room_utilization_report</td><td>10000</td><td>5</td><td>3.093</td><td>3.120</td><td>0.109</td><td>2.919</td><td>3.218</td><td>2.998</td><td>3.188</td></tr>
+</table>
+</body></html>

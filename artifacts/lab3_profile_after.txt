@@ -1,0 +1,19 @@
+Tue Mar 31 12:57:09 2026    /Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab3_profile_after.prof
+
+         2528 function calls in 0.066 seconds
+
+   Ordered by: cumulative time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.066    0.066 /Users/bogdan/PycharmProjects/lab2KIS/lab3_analysis.py:601(after_target)
+       30    0.000    0.000    0.065    0.002 /Users/bogdan/PycharmProjects/lab2KIS/lab3_analysis.py:137(<lambda>)
+       30    0.001    0.000    0.065    0.002 /Users/bogdan/PycharmProjects/lab2KIS/booking_system/service.py:158(report_room_utilization_optimized)
+       30    0.063    0.002    0.063    0.002 {method 'execute' of 'sqlite3.Connection' objects}
+       30    0.001    0.000    0.001    0.000 {method 'fetchall' of 'sqlite3.Cursor' objects}
+     2400    0.001    0.000    0.001    0.000 {built-in method builtins.round}
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+        1    0.000    0.000    0.000    0.000 /Users/bogdan/PycharmProjects/lab2KIS/lab3_analysis.py:97(build_operations)
+        4    0.000    0.000    0.000    0.000 <string>:2(__init__)
+        1    0.000    0.000    0.000    0.000 /Users/bogdan/PycharmProjects/lab2KIS/lab3_analysis.py:136(optimized_report_builder)
+
+
