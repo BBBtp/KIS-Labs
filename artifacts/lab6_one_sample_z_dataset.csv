@@ -1,0 +1,8 @@
+metric,value
+sample_size,60
+success_count,8
+sample_proportion,0.1333333333
+hypothesized_proportion_two_sided,0.10
+alpha_two_sided,0.05
+hypothesized_proportion_one_sided,0.20
+alpha_one_sided,0.10

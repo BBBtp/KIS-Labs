@@ -1,0 +1,3 @@
+group,success_count,total_count,sample_proportion
+before_over_1s,11,15,0.7333333333
+after_over_1s,5,15,0.3333333333
