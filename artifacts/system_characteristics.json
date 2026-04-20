@@ -1,10 +1,10 @@
 {
   "db_connection_latency": {
     "samples": 10,
-    "avg_ms": 0.08,
-    "min_ms": 0.041,
-    "max_ms": 0.306,
-    "p95_ms": 0.217
+    "avg_ms": 0.071,
+    "min_ms": 0.044,
+    "max_ms": 0.257,
+    "p95_ms": 0.168
   },
   "availability": {
     "samples": 20,
@@ -17,12 +17,12 @@
     "unexpected_failures": 0,
     "success_probability": 1.0,
     "reliability_percent": 100.0,
-    "observed_mtbf_ms": 9.193,
+    "observed_mtbf_ms": 13.517,
     "observed_mttr_ms": 0.008
   },
   "resource_efficiency": {
-    "max_cpu_ms": 37.381,
-    "max_memory_kb": 28.292,
+    "max_cpu_ms": 36.6,
+    "max_memory_kb": 40.136,
     "io_input_blocks": 0.0,
     "io_output_blocks": 0.0,
     "network_bandwidth_kb_s": 0.0
