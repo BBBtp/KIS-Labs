@@ -1,0 +1,8 @@
+feature,F_statistic,p_value,significant,note
+data_size,10.65503355704698,3.7272558026004365e-07,True,Значимо
+attempt,0.0,1.0,False,Не значимо
+raw_time,170.30560574214076,8.96498022053478e-32,True,Значимо
+cleaned_time,316.5625087340163,1.0676976126783437e-38,True,Значимо
+cpu_usage,571.62303442857,1.914678989147308e-45,True,Значимо
+memory_usage,,,False,"Признак константный, ANOVA не применим"
+is_outlier_flag,0.48844221105527647,0.7834057282965234,False,Не значимо

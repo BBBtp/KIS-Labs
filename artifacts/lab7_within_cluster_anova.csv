@@ -1,0 +1,7 @@
+cluster,factor,target,F_statistic,p_value,conclusion
+0,data_size_group,cleaned_time,758.2441481481693,2.341611111770264e-13,Значимо
+1,data_size_group,cleaned_time,,,Недостаточно уровней фактора
+2,data_size_group,cleaned_time,1.504059063520792,0.26129436281552293,Не значимо
+3,data_size_group,cleaned_time,73.60812489508127,2.6306748573372063e-05,Значимо
+4,data_size_group,cleaned_time,76.34529872065605,2.3022638113543055e-05,Значимо
+5,data_size_group,cleaned_time,,,Недостаточно уровней фактора

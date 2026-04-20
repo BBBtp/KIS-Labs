@@ -1,0 +1,20 @@
+{
+  "notebook_path": "/Users/bogdan/PycharmProjects/lab2KIS/lab7_anova_report.ipynb",
+  "significant_features": [
+    "data_size",
+    "raw_time",
+    "cleaned_time",
+    "cpu_usage"
+  ],
+  "artifacts_created": [
+    "/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab7_one_way_anova.csv",
+    "/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab7_two_way_anova.csv",
+    "/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab7_within_cluster_anova.csv",
+    "/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab7_kruskal_comparison.csv",
+    "/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab7_method_comparison.csv",
+    "/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab7_significant_boxplots.png",
+    "/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab7_barplots_with_se.png",
+    "/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab7_interaction_plot.png",
+    "/Users/bogdan/PycharmProjects/lab2KIS/artifacts/lab7_p_values.png"
+  ]
+}
