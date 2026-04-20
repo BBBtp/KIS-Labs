@@ -1,0 +1,94 @@
+{
+  "dataset_rows": 60,
+  "selected_features": [
+    "raw_time",
+    "throughput",
+    "raw_clean_gap"
+  ],
+  "selected_feature_labels": [
+    "Полное время выполнения, с",
+    "Пропускная способность, операций/с",
+    "Разница raw-cleaned, с"
+  ],
+  "adaptation_note": "Для ЛР8 использованы реальные признаки набора данных о производительности. Константный memory_usage исключен, а двухфакторный MANOVA выполнен по схеме cluster × attempt, поскольку operation и variant вложены в кластеры и дают вырожденный дизайн.",
+  "assumptions": [
+    {
+      "assumption": "Многомерная нормальность",
+      "indicator": "Корреляция Q-Q = 0.8027",
+      "conclusion": "Есть отклонения"
+    },
+    {
+      "assumption": "Гомогенность ковариационных матриц",
+      "indicator": "Box's M p-value = < 0.001",
+      "conclusion": "Нарушено, интерпретируем Pillai"
+    },
+    {
+      "assumption": "Отсутствие сильной мультиколлинеарности",
+      "indicator": "max |r| = 0.2159, max VIF = 1.1699",
+      "conclusion": "Выполнено"
+    }
+  ],
+  "box_m": {
+    "box_m": 425.6112289157783,
+    "chi2": 347.5449717601506,
+    "df": 30.0,
+    "p_value": 0.0
+  },
+  "qq": {
+    "mahalanobis_correlation": 0.8027359473836886,
+    "max_distance_sq": 52.281011567623956,
+    "median_distance_sq": 0.9909479159731905
+  },
+  "one_way_pillai": {
+    "value": 1.2961838886075272,
+    "f": 8.21613664958277,
+    "p_value": 1.0874970699493272e-13
+  },
+  "significant_features": [
+    "raw_time",
+    "throughput"
+  ],
+  "top_method": {
+    "method": "K-Means",
+    "cluster_column": "kmeans_cluster",
+    "pillai_trace": 1.2961838886075272,
+    "F_value": 8.21613664958277,
+    "p_value": 1.0874970699493272e-13,
+    "rank": 1
+  },
+  "two_way_cluster": {
+    "effect": "C(kmeans_cluster)",
+    "test": "Pillai's trace",
+    "value": 1.0010105845535269,
+    "F": 3.004549929535125,
+    "df1": 15.0,
+    "df2": 90.0,
+    "p_value": 0.0006302991814813111
+  },
+  "two_way_factor": {
+    "effect": "C(attempt_cat)",
+    "test": "Pillai's trace",
+    "value": 0.029493262039444284,
+    "F": 0.07446522927185811,
+    "df1": 12.0,
+    "df2": 90.0,
+    "p_value": 0.9999900990334197
+  },
+  "two_way_interaction": {
+    "effect": "C(kmeans_cluster):C(attempt_cat)",
+    "test": "Pillai's trace",
+    "value": 0.5229595062038331,
+    "F": 0.31668406764863344,
+    "df1": 60.0,
+    "df2": 90.0,
+    "p_value": 0.9999974752637012
+  },
+  "lda": {
+    "explained_variance_ratio": [
+      0.9856593959422479,
+      0.013275258907827693
+    ],
+    "cluster_count": 6
+  },
+  "tukey_significant_rows": 16
+}
